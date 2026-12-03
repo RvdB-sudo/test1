@@ -1,0 +1,45 @@
+
+name: Bouw Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Haal project op
+        uses: actions/checkout@v4
+
+      - name: Installeer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installeer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer afhankelijkheden
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip \
+            build-essential autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev \
+            cmake libffi-dev libssl-dev libltdl-dev
+
+      - name: Installeer Buildozer
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install buildozer cython==0.29.36
+
+      - name: Bouw APK
+        run: buildozer android debug
+
+      - name: Bewaar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MijnLijst-Android-APK
+          path: bin/*.apk
